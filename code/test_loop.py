@@ -96,21 +96,25 @@ for idx, obs in enumerate(tqdm(data_list, desc="Evaluating", ncols=100)):
 
     cur_task = obs["task"]
     task_changed = (prev_task is not None and cur_task != prev_task)
-    is_last_item = (idx == len(data_list) - 1)
-
-    traj_SR_list.append(SR)
-
-    if task_changed or is_last_item:
+    # Close the previous trajectory before adding the new task's first step.
+    if task_changed:
         total_traj += 1
         if all(x == 1 for x in traj_SR_list):
             success_traj += 1
         traj_SR_list = []
 
+    traj_SR_list.append(SR)
     prev_task = cur_task
     # with open(log_path, "w", encoding="utf-8") as f:
     #     for line in logs:
     #         f.write(line + "\n")
 
+
+# Flush the last trajectory, including a one-step final task.
+if traj_SR_list:
+    total_traj += 1
+    if all(x == 1 for x in traj_SR_list):
+        success_traj += 1
 
 avg_type = total_type / count if count > 0 else 0
 avg_SR = total_SR / count if count > 0 else 0
